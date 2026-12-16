@@ -3,7 +3,7 @@ import react from '@astrojs/react';
 
 export default defineConfig({
   site: 'https://saurav1312.github.io',
-  base: '/Portfolio',
+  base: '/New-Portfolio',
   output: 'static',
 
   integrations: [react()],
