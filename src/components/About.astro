@@ -1,0 +1,35 @@
+---
+import { about } from '../data/portfolio';
+---
+<section id="about" class="section">
+  <div class="wrap">
+    <div class="about-grid">
+      <div>
+        <h2 class="about-statement" data-reveal>{about.statement}</h2>
+        <div class="about-body" style="margin-top:2rem" data-reveal>
+          {about.body.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+
+      <div class="about-right" data-reveal>
+        <dl class="facts" style="margin:0">
+          {about.facts.map((f) => (
+            <div class="fact">
+              <dt>{f.label}</dt>
+              <dd>{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="highlights" data-reveal>
+      {about.highlights.map((h) => (
+        <div class="highlight">
+          <h3>{h.title}</h3>
+          <p>{h.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,107 @@
+---
+import '../styles/global.css';
+import { profile } from '../data/portfolio';
+
+interface Props { title?: string; description?: string }
+const {
+  title = `${profile.name} | ${profile.title}`,
+  description = profile.description,
+} = Astro.props;
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.title,
+  email: `mailto:${profile.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'Kolkata', addressCountry: 'IN' },
+  sameAs: [profile.linkedin, profile.github],
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#08080c" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Enable reveal-hiding only when JS runs and motion is allowed -->
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js');
+      }
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <slot />
+
+    <script>
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      try {
+        gsap.registerPlugin(ScrollTrigger);
+        const root = document.documentElement;
+
+        if (root.classList.contains('js')) {
+          // 1. One orchestrated entrance for the hero.
+          gsap.to('[data-hero]', {
+            opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12, delay: 0.15,
+            clearProps: 'transform',
+          });
+
+          // 2. Scroll reveals for everything else.
+          gsap.utils.toArray<HTMLElement>('[data-reveal]:not([data-hero])').forEach((el) => {
+            gsap.to(el, {
+              opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', clearProps: 'transform',
+              scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+            });
+          });
+
+          // 3. Hero scene recedes as you scroll away.
+          gsap.to('.hero-scene', {
+            opacity: 0.1, scale: 0.92, ease: 'none',
+            scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+          });
+        }
+
+        // 4. Stat counters (final value is already in the HTML).
+        if (root.classList.contains('js')) {
+          gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+            const end = Number(el.dataset.count);
+            const suffix = el.dataset.suffix ?? '';
+            const obj = { v: 0 };
+            el.textContent = '0' + suffix;
+            gsap.to(obj, {
+              v: end, duration: 1.6, ease: 'power2.out', delay: 0.6,
+              onUpdate: () => { el.textContent = Math.round(obj.v) + suffix; },
+            });
+          });
+        }
+      } catch (e) {
+        // Never leave content hidden if animation fails.
+        document.documentElement.classList.remove('js');
+        console.error(e);
+      }
+    </script>
+  </body>
+</html>

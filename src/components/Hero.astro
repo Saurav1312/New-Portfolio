@@ -1,0 +1,51 @@
+---
+import Hero3D from './Hero3D';
+import { Mail, Download } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from './Icons';
+import { profile, stats } from '../data/portfolio';
+---
+<section class="hero" id="top" aria-label="Introduction">
+  <!-- 3D scene is the only thing that ships three.js; it is client-only. -->
+  <div class="hero-scene">
+    <div class="hero-scene-glow"></div>
+    <Hero3D client:only="react" />
+  </div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <p class="hero-kicker" data-reveal data-hero>
+        <span class="pulse-dot"></span> Open to new work, based in {profile.location}
+      </p>
+
+      <h1 class="hero-title" aria-label={profile.name}>
+        <span class="line-1" data-reveal data-hero>{profile.first}</span>
+        <span class="line-2" data-reveal data-hero>{profile.last}</span>
+      </h1>
+
+      <p class="hero-role" data-reveal data-hero>{profile.title}</p>
+      <p class="hero-tag" data-reveal data-hero>{profile.tagline}</p>
+
+      <div class="hero-actions" data-reveal data-hero>
+        <a class="btn btn-primary" href="#contact"><Mail size={18} /> Get in touch</a>
+        <a class="btn btn-ghost" href={profile.resume} download><Download size={18} /> Resume</a>
+        <a class="btn btn-ghost" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <GithubIcon />
+        </a>
+        <a class="btn btn-ghost" href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <LinkedinIcon />
+        </a>
+      </div>
+
+      <dl class="hero-stats" data-reveal data-hero>
+        {stats.map((s) => (
+          <div>
+            <dt class="stat-value" data-count={s.value} data-suffix={s.suffix}>{s.value}{s.suffix}</dt>
+            <dd class="stat-label" style="margin:0">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+
+  <p class="hero-hint">Move your cursor to tilt the scene</p>
+</section>

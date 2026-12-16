@@ -1,0 +1,214 @@
+---
+import Workspace3D from './Workspace3D';
+import Skills from './Skills';
+import { Download, Mail } from 'lucide-react';
+import { GithubIcon, LinkedinIcon } from './Icons';
+import { education, experience, profile } from '../data/portfolio';
+import { SECTIONS } from '../lib/stage';
+---
+<section class="stage" aria-label="Skills, experience, education and contact">
+  <div class="stage-pin">
+    <div class="stage-canvas" aria-hidden="true">
+      <Workspace3D client:only="react" />
+    </div>
+    <div class="stage-vignette" aria-hidden="true"></div>
+
+    <p class="stage-hint" aria-hidden="true">Step into the workspace. Keep scrolling.</p>
+
+    <div class="stage-panels">
+      <!-- Laptop: Skills -->
+      <div class="panel" data-panel="skills" id="skills">
+        <div class="win win-wide">
+          <header class="win-bar"><i></i><i></i><i></i><span class="win-file">skills.tsx</span></header>
+          <div class="win-body">
+            <h2 class="win-title">The tools I build with</h2>
+            <p class="win-sub">Filter by area. Each group reflects what I have shipped to production.</p>
+            <Skills client:visible />
+          </div>
+        </div>
+      </div>
+
+      <!-- Monitor: Experience, one window per role -->
+      {experience.map((r, i) => (
+        <div class="panel" data-panel={`exp-${i}`} id={i === 0 ? 'experience' : undefined}>
+          <div class="win">
+            <header class="win-bar">
+              <i></i><i></i><i></i>
+              <span class="win-file">experience / {i + 1} of {experience.length}</span>
+              <span class="win-meta">{r.period}</span>
+            </header>
+            <div class="win-body">
+              <h2 class="role-company">{r.company}</h2>
+              <p class="role-title">{r.role}, {r.domain}. {r.location}.</p>
+              <ul class="role-points">
+                {r.points.map((p, j) => <li class={j >= 3 ? 'p-extra' : undefined}>{p}</li>)}
+              </ul>
+              <ul class="chips">
+                {r.stack.map((s) => <li class="chip">{s}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <!-- Tablet: Education -->
+      <div class="panel" data-panel="edu" id="education">
+        <div class="win">
+          <header class="win-bar"><i></i><i></i><i></i><span class="win-file">education.json</span></header>
+          <div class="win-body">
+            <h2 class="win-title">Where I studied</h2>
+            <div class="edu-list">
+              {education.map((e) => (
+                <div class="edu">
+                  <h3 class="edu-school">{e.school}</h3>
+                  <p class="edu-degree">{e.degree}</p>
+                  <p class="edu-period">{e.period}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wide shot: Contact -->
+      <div class="panel" data-panel="contact" id="contact">
+        <div class="win win-contact">
+          <header class="win-bar"><i></i><i></i><i></i><span class="win-file">contact.mdx</span></header>
+          <div class="win-body">
+            <h2 class="contact-title">Let's build something together</h2>
+            <a class="contact-mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+            <div class="contact-links">
+              <a class="btn btn-primary" href={`mailto:${profile.email}`}><Mail size={18} /> Email me</a>
+              <a class="btn btn-ghost" href={profile.linkedin} target="_blank" rel="noopener noreferrer"><LinkedinIcon /> LinkedIn</a>
+              <a class="btn btn-ghost" href={profile.github} target="_blank" rel="noopener noreferrer"><GithubIcon /> GitHub</a>
+              <a class="btn btn-ghost" href={profile.resume} download><Download size={18} /> Resume</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="stage-rail" aria-label="Workspace progress">
+      <span class="stage-rail-line"><span class="stage-rail-fill"></span></span>
+      {SECTIONS.map((s) => (
+        <button type="button" class="stage-rail-dot" data-goto={s.goto} data-id={s.id}>
+          <span class="stage-rail-label">{s.label}</span>
+        </button>
+      ))}
+    </nav>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { stage, PANELS, SECTIONS, ENTER, EXIT } from '../lib/stage';
+
+  const root = document.documentElement;
+  const el = document.querySelector<HTMLElement>('.stage');
+
+  if (el && root.classList.contains('js')) {
+    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const panels = PANELS.map((cfg) => ({
+      cfg,
+      node: el.querySelector<HTMLElement>(`[data-panel="${cfg.id}"]`)!,
+    })).filter((x) => x.node);
+    const hint = el.querySelector<HTMLElement>('.stage-hint');
+    const fill = el.querySelector<HTMLElement>('.stage-rail-fill');
+    const rail = el.querySelector<HTMLElement>('.stage-rail');
+    const dots = Array.from(el.querySelectorAll<HTMLElement>('.stage-rail-dot'));
+
+    const total = () => el.offsetHeight - window.innerHeight;
+    const goTo = (p: number) => {
+  const top = el.getBoundingClientRect().top + window.scrollY + p * total();
+  window.scrollTo({ top, behavior: 'instant' });
+  read();
+  stage.p = stage.target;   // skip the smoothing catch-up
+  apply(stage.p);           // draw the correct panel and camera immediately
+};
+
+    const read = () => {
+      const r = el.getBoundingClientRect();
+      stage.target = clamp(-r.top / Math.max(1, total()));
+      stage.active = r.bottom > 0 && r.top < window.innerHeight;
+    };
+    read();
+    stage.p = stage.target; // no catch-up animation on first paint / refresh
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+
+    let currentSection = '';
+    const setSection = (id: string) => {
+      if (id === currentSection) return;
+      currentSection = id;
+      root.dataset.stageSection = id;
+      window.dispatchEvent(new CustomEvent('stagesection', { detail: id }));
+      dots.forEach((d) => d.setAttribute('aria-current', String(d.dataset.id === id)));
+    };
+
+    const apply = (p: number) => {
+      for (const { cfg, node } of panels) {
+        const tin = clamp((p - cfg.start) / ENTER);
+        const tout = cfg.last ? 0 : clamp((p - (cfg.end - EXIT)) / EXIT);
+        const inE = 1 - Math.pow(1 - tin, 3);
+        const outE = tout * tout * tout;
+        const opacity = inE * (1 - outE);
+        const inside = p >= cfg.start && (cfg.last || p <= cfg.end);
+
+        if (!inside || opacity < 0.005) {
+          node.style.visibility = 'hidden';
+          node.style.opacity = '0';
+          node.style.pointerEvents = 'none';
+          node.setAttribute('aria-hidden', 'true');
+          continue;
+        }
+        const scale = (0.5 + 0.5 * inE) * (1 + 0.9 * outE);
+        const blur = (1 - inE) * 6 + outE * 8;
+        node.style.visibility = 'visible';
+        node.style.opacity = opacity.toFixed(3);
+        node.style.transform = `translate3d(0, ${((1 - inE) * 3).toFixed(2)}vh, 0) scale(${scale.toFixed(4)}) rotateX(${((1 - inE) * 16).toFixed(2)}deg)`;
+        node.style.filter = blur > 0.4 ? `blur(${blur.toFixed(1)}px)` : 'none';
+        node.style.pointerEvents = opacity > 0.7 ? 'auto' : 'none';
+        node.setAttribute('aria-hidden', opacity > 0.5 ? 'false' : 'true');
+      }
+
+      if (hint) hint.style.opacity = String(clamp(1 - p / 0.1));
+      if (rail) rail.style.opacity = String(clamp((p - 0.08) / 0.05));
+      if (fill) fill.style.transform = `scaleY(${p.toFixed(4)})`;
+
+      const sec = SECTIONS.find((s) => p >= s.from && p < s.to);
+      setSection(stage.active && sec ? sec.id : '');
+    };
+
+    gsap.ticker.add((_t, dtMs) => {
+      const dt = dtMs / 1000;
+      const k = 1 - Math.exp(-dt * 7); // frame-rate independent smoothing
+      const diff = stage.target - stage.p;
+      stage.p = Math.abs(diff) < 1e-5 ? stage.target : stage.p + diff * k;
+      stage.v = Math.abs(stage.target - stage.p);
+      if (stage.active) apply(stage.p);
+    });
+    apply(stage.p);
+
+    // Nav + rail links jump to a point in the workspace timeline.
+    document.addEventListener(
+      'click',
+      (e) => {
+        const t = e.target as Element;
+        const dot = t.closest<HTMLElement>('.stage-rail-dot');
+        if (dot) { goTo(Number(dot.dataset.goto)); return; }
+        const a = t.closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!a) return;
+        const sec = SECTIONS.find((s) => '#' + s.id === a.getAttribute('href'));
+        if (!sec) return;
+        e.preventDefault();
+        history.replaceState(null, '', '#' + sec.id);
+        goTo(sec.goto);
+      },
+      true,
+    );
+
+    // Deep link, e.g. /#experience
+    const sec = SECTIONS.find((s) => '#' + s.id === location.hash);
+    if (sec) requestAnimationFrame(() => requestAnimationFrame(() => goTo(sec.goto)));
+  }
+</script>

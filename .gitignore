@@ -155,3 +155,44 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ========================================
+# Operating System Files
+# ========================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ========================================
+# IDE and Editor Files
+# ========================================
+
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ========================================
+# Temporary Files
+# ========================================
+
+*.tmp
+*.temp
+*.bak
+*.orig
+
+# ========================================
+# Local Deployment Files
+# ========================================
+
+.vercel/
+.netlify/

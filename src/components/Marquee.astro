@@ -1,0 +1,9 @@
+---
+import { marquee } from '../data/portfolio';
+const items = [...marquee, ...marquee];
+---
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    {items.map((t) => <span>{t}</span>)}
+  </div>
+</div>
